@@ -17,7 +17,8 @@ import {
   LogOut
 } from 'lucide-react';
 
-const API_BASE = 'https://mednet-n9s7.onrender.com/api';
+// Em produção, defina VITE_API_BASE com a URL pública da API.
+const API_BASE = import.meta.env.VITE_API_BASE || '/api';
 
 interface Pharmacy {
   id: number;
