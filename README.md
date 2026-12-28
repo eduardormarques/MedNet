@@ -1,92 +1,78 @@
-# MedNet — Marketplace de Farmácias
+# MedNet
 
-> Projeto de estudo de [Eduardo Rodrigues Marques](https://github.com/eduardormarques), em transição do suporte técnico para o desenvolvimento de software. É o meu projeto mais completo: frontend e backend em TypeScript, com autenticação, banco de dados e regras de negócio de farmácia.
+Marketplace de farmácias que eu construí para juntar, num projeto só, as peças de uma aplicação web completa: frontend em React, API REST, banco de dados, login com papéis diferentes e regra de negócio que não é só CRUD de cadastro.
 
-## O que faz
-Plataforma que conecta **clientes, farmácias, farmacêuticos e entregadores**:
-- **Catálogo de produtos** de várias farmácias, com busca, preço, estoque e validade;
-- **Receitas médicas**: upload pelo cliente e validação pelo farmacêutico (pendente/aprovada/rejeitada);
-- **Pedidos**: checkout, status do pedido (pendente → aprovado → preparando → saiu para entrega → entregue) e status de pagamento;
-- **Entregadores**: podem assumir pedidos e atualizar a entrega;
-- **Autenticação** com cadastro, login e papéis de usuário (cliente, farmacêutico, admin, entregador).
+A ideia: o cliente procura remédio no catálogo de várias farmácias, envia a receita quando o produto exige, o farmacêutico valida, o pedido anda pelos status até sair para entrega e um entregador pode assumir a entrega. Cada papel enxerga só o que faz sentido para ele.
 
-## Tecnologias
-**Backend** (`backend/`)
-- Node.js + Express + TypeScript
-- Prisma ORM com SQLite
-- Autenticação JWT + senhas com bcrypt
-- Rotas REST: `/api/auth`, `/api/products`, `/api/prescriptions`, `/api/orders`, `/api/pharmacies`
+## O que tem dentro
 
-**Frontend** (`frontend/`)
-- React 18 + TypeScript + Vite
-- Ícones Lucide
-- Configuração de deploy no Netlify (`netlify.toml` na raiz)
+- Catálogo com busca, preço, estoque e validade por farmácia
+- Upload de receita médica com validação do farmacêutico (pendente, aprovada ou rejeitada)
+- Pedidos com fluxo de status: pendente, aprovado, preparando, saiu para entrega, entregue, além do status de pagamento
+- Entregadores assumindo pedidos e atualizando a entrega
+- Cadastro e login com JWT e papéis de cliente, farmacêutico, admin e entregador
 
-## Como rodar
+## Stack
 
-### Backend
+Backend em Node com Express e TypeScript, Prisma com SQLite e senhas com bcrypt. As rotas ficam em `/api/auth`, `/api/products`, `/api/prescriptions`, `/api/orders` e `/api/pharmacies`.
+
+Frontend em React 18 com TypeScript e Vite, ícones do Lucide e deploy configurado no Netlify (`netlify.toml` na raiz).
+
+## Rodando local
+
+Backend primeiro:
+
 ```bash
 cd backend
 npm install
-cp .env.example .env        # ajuste as variáveis (veja abaixo)
-npx prisma migrate dev      # cria o banco SQLite local
-npm run db:seed             # popula com dados de exemplo (opcional)
-npm run dev                 # API em http://localhost:5000 (health check em /health)
+cp .env.example .env
+npx prisma migrate dev
+npm run db:seed
+npm run dev
 ```
 
-### Frontend
+A API sobe em `http://localhost:5000` e tem um health check em `/health`. O seed é opcional, mas sem ele o catálogo abre vazio e o projeto parece quebrado, então recomendo rodar.
+
+Depois o frontend:
+
 ```bash
 cd frontend
 npm install
-npm run dev                 # http://localhost:3000
+npm run dev
 ```
-Em desenvolvimento, o Vite redireciona `/api` para o backend local (porta 5000). Em produção, defina `VITE_API_BASE` com a URL pública da API (veja `frontend/.env.example`).
 
-### Build de produção
+Abre em `http://localhost:3000`. Em desenvolvimento o Vite redireciona `/api` para o backend local. Em produção, aponte `VITE_API_BASE` para a URL pública da API.
+
+Build de produção:
+
 ```bash
 cd backend && npm run build && npm start
 cd frontend && npm run build
 ```
 
 ## Variáveis de ambiente
-Backend (`backend/.env`, nunca commite valores reais):
-| Variável | Para que serve |
-|---|---|
-| `PORT` | Porta da API (padrão 5000) |
-| `NODE_ENV` | Ambiente (`development`/`production`) |
-| `JWT_SECRET` | Segredo usado para assinar os tokens de login |
 
-Frontend (`frontend/.env`): `VITE_API_BASE` com a URL pública da API em produção.
+No `backend/.env`: `PORT` (padrão 5000), `NODE_ENV` e `JWT_SECRET`, que assina os tokens de login. No `frontend/.env`: `VITE_API_BASE`. Os arquivos `.env.example` mostram o formato. Valor real de segredo nunca vai para o repositório.
 
-## Estrutura de pastas
+## Organização
+
 ```
-MedNet/
-├── backend/
-│   ├── prisma/
-│   │   ├── schema.prisma   # modelos: User, Pharmacy, Product, Prescription, Order
-│   │   └── seed.ts         # dados de exemplo
-│   └── src/
-│       ├── index.ts        # servidor Express e registro das rotas
-│       ├── db.ts           # cliente Prisma
-│       ├── middleware/     # autenticação JWT
-│       └── routes/         # auth, products, prescriptions, orders, pharmacies
-├── frontend/
-│   └── src/
-│       ├── App.tsx         # aplicação React
-│       ├── main.tsx
-│       └── index.css
-├── netlify.toml            # deploy do frontend
-└── README.md
+backend/
+  prisma/schema.prisma   User, Pharmacy, Product, Prescription, Order
+  prisma/seed.ts         dados de exemplo
+  src/index.ts           servidor e registro das rotas
+  src/middleware/        autenticação JWT
+  src/routes/            auth, products, prescriptions, orders, pharmacies
+frontend/src/App.tsx     aplicação React
+netlify.toml             deploy do frontend
 ```
 
-## O que aprendi
-APIs REST com Express e TypeScript, modelagem de dados relacionais com Prisma, autenticação com JWT e papéis de usuário, integração frontend/backend e organização de um projeto full stack.
+## Estado do projeto
 
-## Status e próximos passos
-Projeto de estudo em evolução. Próximos passos: testes automatizados das rotas, separar o `App.tsx` em componentes, migrar o banco para PostgreSQL em produção e CI no GitHub Actions.
+Funciona de ponta a ponta no ambiente local e o build do frontend passa. Sendo sincero sobre o que ainda falta: testes automatizados das rotas, quebrar o `App.tsx` em componentes menores (ele cresceu mais do que devia) e trocar o SQLite por PostgreSQL se um dia isso for para produção de verdade. Também quero colocar CI no GitHub Actions para o build rodar a cada push.
 
-## Autor
-**Eduardo Rodrigues Marques** — Brasília, DF ·
-[GitHub](https://github.com/eduardormarques) ·
-[LinkedIn](https://www.linkedin.com/in/eduardo-rodrigues-921935234) ·
-eduardowork022381@gmail.com
+Foi o projeto em que mais aprendi sobre como as peças se encaixam: modelar os dados antes de sair escrevendo rota economizou muita dor de cabeça depois.
+
+---
+
+Eduardo Rodrigues Marques. Portfólio: [eduardormarques.github.io](https://eduardormarques.github.io/) · LinkedIn: [eduardo-rodrigues-921935234](https://www.linkedin.com/in/eduardo-rodrigues-921935234) · eduardowork022381@gmail.com
